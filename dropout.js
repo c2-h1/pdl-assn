@@ -8,7 +8,7 @@
     for (const part of parts) {
       part.classList.toggle('inactive', masks[index].includes(part.dataset.unit));
     }
-    label.textContent = 'Training pass ' + (index + 1) + ' of ' + masks.length;
+    label.textContent = CONTENT.dropout.passLabel.replace('{n}', index + 1).replace('{total}', masks.length);
   }
 
   const arrival = new IntersectionObserver(entries => {
