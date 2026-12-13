@@ -44,10 +44,9 @@
 <template id="tpl-doodles">
 <section id="sketch">
   <div class="game">
-    <div class="brief"><small>01 / DRAW</small><span id="clock">0:20</span></div>
     <div class="task"><h3>Draw <em id="target"></em></h3><button id="skip">New word ↗</button></div>
     <div class="play">
-      <div class="pad"><canvas id="ink" width="560" height="560" aria-label="Draw with your pointer or finger"></canvas><span>Start drawing here</span></div>
+      <div class="pad"><span id="clock">0:20</span><canvas id="ink" width="560" height="560" aria-label="Draw with your pointer or finger"></canvas><span>Start drawing here</span></div>
       <div class="prediction">
         <strong>Classifier guesses</strong>
         <div id="guesses"></div>

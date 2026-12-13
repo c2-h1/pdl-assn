@@ -7,7 +7,7 @@
 #sketch button:disabled{opacity:.45;cursor:default}
 .brief,.task,.tools,.probe label{display:flex;justify-content:space-between;align-items:center;gap:7px}
 .brief{border-bottom:1px solid;padding-bottom:10px;font:14px monospace}
-#clock{background:#ffe927;padding:2px 9px;font-weight:bold}
+#clock{background:#ffe927;padding:2px 9px;font:bold 14px monospace}.pad #clock{position:absolute;inset:10px 10px auto auto;color:var(--ink);z-index:1}
 #sketch .task h3{margin:0}
 .task{margin:18px 0}
 #target,#position,#verdict{color:var(--blue)}
