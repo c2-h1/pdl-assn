@@ -64,14 +64,14 @@
     stop();
     if (active != null) pad.releasePointerCapture(active);
     finish();
-    pad.dataset.done = 'yes';
+    pad.dataset.done = 'locked';
     $('undo').disabled = true;
   }
   function refresh() {
     clearInterval(replay);
     cancelAnimationFrame(transition);
     points = spaces[key].points;
-    $('undo').disabled = !strokes.length;
+    $('undo').disabled = !strokes.length || !!pad.dataset.done;
     $('explore').disabled = $('clear').disabled = !frames.length;
     $('replay').disabled = frames.length < 2;
     if (frames.length) guess(current());
@@ -119,13 +119,8 @@
     return [(e.clientX-rect.left)*560/rect.width,(e.clientY-rect.top)*560/rect.height];
   }
   pad.onpointerdown = e => {
-    if (active != null || e.button !== 0) return;
-    if (pad.dataset.done === 'locked') {
-      $('verdict').textContent = 'Time’s up! Clear to retry, or find your drawing below.';
-      return;
-    }
-    if (pad.dataset.done || (!strokes.length && frames.length)) clear();
-    delete pad.dataset.done;
+    // Only explicit controls can replace a completed drawing.
+    if (pad.dataset.done || active != null || e.button !== 0) return;
     clearInterval(replay);
     if (!deadline) {
       deadline = Date.now()+20000;
@@ -183,7 +178,7 @@
       trace(pen,[line],13);
       frames.push(bitmap());
     }
-    pad.dataset.done = 'yes';
+    pad.dataset.done = 'locked';
     refresh();
   };
   $('explore').onclick = () => {

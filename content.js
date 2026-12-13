@@ -40,13 +40,7 @@ const CONTENT = {
   essay: `
 ## Introduction
 
-When we covered regularization in class, I kept thinking about what we mean by learning “too much.” Regularization methods such as L2 and [dropout](https://www.jmlr.org/papers/v15/srivastava14a.html) can help prevent overfitting.
-
-**L2 regularization** adds a penalty proportional to the sum of the squared weights to the training loss.
-
-<math display="block"><msub><mi>ℒ</mi><mtext>total</mtext></msub><mo>=</mo><msub><mi>ℒ</mi><mtext>data</mtext></msub><mo>+</mo><mi>λ</mi><munder><mo>∑</mo><mi>i</mi></munder><msubsup><mi>w</mi><mi>i</mi><mn>2</mn></msubsup></math>
-
-**Dropout** randomly sets some activations to zero during training. This encourages the network to rely less on any one unit.
+When we covered regularization in class, I thought about what we mean by learning “too much.” Regularization methods such as L2 and [dropout](https://www.jmlr.org/papers/v15/srivastava14a.html) help prevent overfitting.
 
 {{dropout}}
 
@@ -62,7 +56,7 @@ A **representation** is a way of describing data. For example, we can represent 
 
 A neural network can learn a different way to represent the same image. The activations of a hidden layer might capture features such as edges, curves and loops. Together, these activations form a **learned representation**.
 
-How does the model learn which features to capture? That depends on what we train it to do.
+How does the model learn which features to capture? It depends on what we train it to do.
 
 ### Autoencoders
 
@@ -78,45 +72,37 @@ Consider two ways of writing a seven. Both have a top bar and a diagonal stroke,
 
 {{quiz code}}
 
-To reconstruct both images accurately, the autoencoder has to preserve the difference between them. But reconstruction alone doesn’t teach it that both digits are sevens.
-
-Suppose the encoder learns features for the top bar, the diagonal stroke and the crossbar. A classifier trained on these features with labeled examples of both styles can learn to recognize a seven from the first two features and ignore the crossbar.
+To reconstruct both images accurately, the autoencoder has to preserve the difference between them. But reconstruction alone doesn’t teach it that both digits are sevens. A classifier trained on labeled examples of both styles can learn to ignore the crossbar.
 
 ## Self-Supervised Learning {#objectives}
 
 How did we train the autoencoder without ever telling it that the digit was a seven? The input image itself gave us the target for reconstruction. This is an example of **self-supervised learning**, where we get the training signal from the data itself.
 
-But reconstruction is only one way to do this. Suppose we take a drawing of a bicycle facing left and flip it horizontally. To reconstruct each version correctly, the autoencoder has to preserve which way the bicycle faces. What if we ask the model to recognize that both versions came from the same drawing?
+But reconstruction is only one way to do this. What if we ask the model to recognize that two views came from the same drawing?
 
 ### Contrastive Learning
 
-Now the direction matters much less. The wheels and the frame can help the model match the two drawings even when the bicycle faces opposite ways.
+Now shift one of the sevens sideways. Since both views come from the same drawing, we can train the model to match them by shape even as the strokes move to different pixels.
 
-This is the idea behind **contrastive learning**. For example, [SimCLR](https://proceedings.mlr.press/v119/chen20j.html) applies two random transformations to the same image to create a **positive pair**. Views of other images in the batch serve as **negatives**. The model uses the same encoder for both views and learns to score matching pairs higher than mismatched ones.
+For example, [SimCLR](https://proceedings.mlr.press/v119/chen20j.html) applies two random transformations to the same image to create a **positive pair**. Views of other images in the batch serve as **negatives**. The model then learns to highly score matching pairs.
 
 {{figure views}}
 
 {{quiz views}}
 
-So the same two drawings can teach the model different things. Reconstruction requires it to tell left from right. Matching the drawings encourages it to focus on what stays the same. That can help a classifier recognize bicycles, but it may make it harder to predict which way they’re facing.
+Reconstruction needs the positions of the strokes. Matching shifted views can make the digit easier to recognize and its position harder to predict.
 
 ## Transfer Learning {#transfer}
 
-Why is learning representations useful? Suppose we want to classify handwritten digits. We have thousands of images, but only a few of them are labeled.
-
-We can first train an autoencoder to reconstruct all the images, including the unlabeled ones. This initial stage is called **pretraining**. To reconstruct the digits, the encoder may learn to represent features such as strokes, curves and loops.
-
-Now we can replace the decoder with a classifier that takes the encoder’s representation as input and predicts the digit. We train the classifier on the labeled images and update the pretrained encoder along with it. Adapting the pretrained model this way is called **fine-tuning**.
+Suppose we want to classify handwritten digits. We have thousands of images, but only a few of them are labeled. Can we use the unlabeled images to learn features that will help us recognize the digits?
 
 {{transfer}}
 
-This is an example of **transfer learning**. Our original goal was to classify digits, so why did we start by training a model to reconstruct them? Both tasks depend on the shapes of the digits. A feature that helps the decoder draw a loop can also help the classifier distinguish a 6 from a 5.
-
-When the features learned during pretraining are useful for the downstream task, we can often learn that task with fewer labeled examples. How many fewer? Let’s try it with drawings.
+Reusing what a model learned on one task to help it perform another is called **transfer learning**. When the features learned during pretraining are useful for the new task, we can often learn it with fewer labeled examples. How many fewer? Let’s try it with drawings.
 
 ## How does a neural network see your drawing? {#drawing}
 
-Try drawing the word below. The network sees only your strokes and guesses among 20 categories. You have 20 seconds from your first stroke. Everything runs in your browser.
+Try drawing the word below. The network sees only your strokes and guesses among 20 categories.
 
 {{doodles}}
 
@@ -126,11 +112,20 @@ We can see that the training objective matters through this experiment. Both mod
 
 ## Conclusion {#takeaway}
 
-In regularization, I wondered whether a model could learn too much. What I find interesting about representation learning is that *a model can keep a detail even when it’s useful to ignore it.* 
+In regularization, I wondered whether a model could learn too much. What I find interesting about representation learning is that *a model can keep a detail even when it’s useful to ignore it.*
 
-Think back to the two sevens. The encoder doesn't have to forget the crossbar for a classifier to recognize both as sevens, instead a digit classifier can ignore the extra stroke, and a model studying handwriting can use it.
+Think back to the two sevens. The encoder doesn't have to forget the crossbar for a classifier to recognize both as sevens. A digit classifier can ignore the extra stroke, and a model studying handwriting can use it.
 
 **What makes a good representation?** I believe that a good representation makes it easy to use the features that matter for a given task. When those features are useful across tasks, what the model learned from reconstructing an image can help it recognize what’s in the image, even if it never saw a label during pretraining.
+
+## Reference {#reference}
+
+<ul>
+<li>Srivastava et al. (2014). <a href="https://www.jmlr.org/papers/v15/srivastava14a.html">Dropout: A Simple Way to Prevent Neural Networks from Overfitting</a>.</li>
+<li>Hinton and Salakhutdinov (2006). <a href="https://pubmed.ncbi.nlm.nih.gov/16873662/">Reducing the Dimensionality of Data with Neural Networks</a>.</li>
+<li>Chen et al. (2020). <a href="https://proceedings.mlr.press/v119/chen20j.html">A Simple Framework for Contrastive Learning of Visual Representations</a>.</li>
+<li>Google Creative Lab. <a href="https://github.com/googlecreativelab/quickdraw-dataset">Quick, Draw! Dataset</a>.</li>
+</ul>
 `,
 
   // Figures used by {{figure name}} in the essay.
@@ -151,7 +146,7 @@ Think back to the two sevens. The encoder doesn't have to forget the crossbar fo
     },
     views: {
       src: `figures/views.png`,
-      caption: `We can transform an image in different ways, as shown above.`,
+      caption: `Transform an image in different ways.`,
       source: `Chen et al. (2020), Fig. 4 · original photograph by Von.grzanka (CC BY)`,
       url: `https://proceedings.mlr.press/v119/chen20j.html`,
     },
@@ -172,8 +167,10 @@ Think back to the two sevens. The encoder doesn't have to forget the crossbar fo
   // ── Widgets ────────────────────────────────────────────────────────────────
 
   dropout: {
-    title: `Dropout`,
-    text: `Each training pass samples a new dropout mask, so different hidden units are deactivated.`,
+    title: `Regularization`,
+    l2: `**L2 regularization** adds a penalty proportional to the sum of the squared weights to the training loss.`,
+    formula: `<math display="block"><msub><mi>ℒ</mi><mtext>total</mtext></msub><mo>=</mo><msub><mi>ℒ</mi><mtext>data</mtext></msub><mo>+</mo><mi>λ</mi><munder><mo>∑</mo><mi>i</mi></munder><msubsup><mi>w</mi><mi>i</mi><mn>2</mn></msubsup></math>`,
+    text: `**Dropout** randomly sets some activations to zero during training, encouraging the network to rely less on any one unit.`,
     diagramLabel: `A network with three inputs, four hidden units, and two outputs. Each inactive hidden unit and its five connections fade together.`,
     layers: [`Input`, `Hidden`, `Output`],
   },
@@ -184,9 +181,9 @@ Think back to the two sevens. The encoder doesn't have to forget the crossbar fo
     diagramLabel: `An encoder maps a handwritten seven to a code. A decoder reconstructs the seven from that code.`,
     parts: [`Encoder`, `Code`, `Decoder`],
     steps: [
-      `The encoder converts the image into a vector called the latent representation.`,
-      `This vector, often denoted by z, is the latent vector.`,
-      `The decoder uses z to reconstruct the original image.`,
+      `The **encoder** maps the image to a latent representation, a vector of learned features.`,
+      `This vector, often denoted by *z*, is the code passed to the decoder.`,
+      `The **decoder** uses *z* to reconstruct the original image.`,
     ],
   },
 
@@ -198,9 +195,9 @@ Think back to the two sevens. The encoder doesn't have to forget the crossbar fo
     tags: [`unlabeled`, `label: 6`],
     update: `update`,
     steps: [
-      `**Pretraining.** The autoencoder reconstructs every image, labeled or not. The reconstruction error updates both the encoder and the decoder.`,
-      `We remove the decoder and attach a classifier. It takes the encoder’s representation as input and outputs a score for each digit.`,
-      `**Fine-tuning.** On the labeled images, the classification error updates the classifier and the pretrained encoder.`,
+      `**Pretraining.** Train the autoencoder to reconstruct digit images. This stage needs no labels.`,
+      `**Transfer.** Keep the encoder and replace the decoder with a classifier. It takes the encoder’s representation as input and outputs a score for each digit. A loop that helps reconstruct a 6 can also help distinguish it from a 5.`,
+      `**Fine-tuning.** Use the labeled images to update both the classifier and the pretrained encoder.`,
     ],
   },
 
@@ -311,7 +308,6 @@ Think back to the two sevens. The encoder doesn't have to forget the crossbar fo
   quizText: {
     label: `quiz`,
     pickOne: `Choose one answer.`,
-    fillBlanks: `Select a blank, then choose a word. You can reuse words.`,
     blank: `Blank`,
     check: `Check answer`,
     correct: `Correct.`,

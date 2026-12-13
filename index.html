@@ -10,7 +10,7 @@
 <article></article></main><footer><a href="#top" data-text="footer.top"></a></footer>
 
 <!-- Widgets placed in the essay with {{name}} -->
-<template id="tpl-dropout"><section class="dropout-demo" id="dropout"><div class="stage"><h3 data-text="dropout.title"></h3><p data-text="dropout.text"></p>
+<template id="tpl-dropout"><section class="dropout-demo" id="dropout"><div class="stage"><h3 data-text="dropout.title"></h3><p data-text="dropout.l2"></p><div class="formula" data-text="dropout.formula"></div><p data-text="dropout.text"></p>
 <svg viewBox="0 0 440 221" role="img" data-label="dropout.diagramLabel"><g class="wires"><line data-unit="h0" x1="70" y1="50" x2="220" y2="25"/><line data-unit="h1" x1="70" y1="50" x2="220" y2="75"/><line data-unit="h2" x1="70" y1="50" x2="220" y2="125"/><line data-unit="h3" x1="70" y1="50" x2="220" y2="175"/><line data-unit="h0" x1="70" y1="100" x2="220" y2="25"/><line data-unit="h1" x1="70" y1="100" x2="220" y2="75"/><line data-unit="h2" x1="70" y1="100" x2="220" y2="125"/><line data-unit="h3" x1="70" y1="100" x2="220" y2="175"/><line data-unit="h0" x1="70" y1="150" x2="220" y2="25"/><line data-unit="h1" x1="70" y1="150" x2="220" y2="75"/><line data-unit="h2" x1="70" y1="150" x2="220" y2="125"/><line data-unit="h3" x1="70" y1="150" x2="220" y2="175"/><line data-unit="h0" x1="220" y1="25" x2="370" y2="70"/><line data-unit="h0" x1="220" y1="25" x2="370" y2="130"/><line data-unit="h1" x1="220" y1="75" x2="370" y2="70"/><line data-unit="h1" x1="220" y1="75" x2="370" y2="130"/><line data-unit="h2" x1="220" y1="125" x2="370" y2="70"/><line data-unit="h2" x1="220" y1="125" x2="370" y2="130"/><line data-unit="h3" x1="220" y1="175" x2="370" y2="70"/><line data-unit="h3" x1="220" y1="175" x2="370" y2="130"/></g><g class="neurons"><circle data-unit="i0" cx="70" cy="50" r="9"/><circle data-unit="i1" cx="70" cy="100" r="9"/><circle data-unit="i2" cx="70" cy="150" r="9"/><circle data-unit="h0" cx="220" cy="25" r="9"/><circle data-unit="h1" cx="220" cy="75" r="9"/><circle data-unit="h2" cx="220" cy="125" r="9"/><circle data-unit="h3" cx="220" cy="175" r="9"/><circle data-unit="o0" cx="370" cy="70" r="9"/><circle data-unit="o1" cx="370" cy="130" r="9"/></g><g class="layer-labels"><text x="70" y="212" data-text="dropout.layers.0"></text><text x="220" y="212" data-text="dropout.layers.1"></text><text x="370" y="212" data-text="dropout.layers.2"></text></g></svg></div></section></template>
 
 <template id="tpl-autoencoder"><section class="walk" id="autoencoder" data-label="autoencoder.regionLabel"><div class="plate stage"><h3 data-text="autoencoder.title"></h3><svg viewBox="0 0 540 215" role="img" data-label="autoencoder.diagramLabel">
@@ -58,7 +58,7 @@
   </div>
   <p class="drawing-credit">Inspired by Google’s <a href="https://quickdraw.withgoogle.com/">Quick, Draw!</a> I trained the three models locally on my Mac using PyTorch and 20,000 drawings across 20 categories from Google’s <a href="https://github.com/googlecreativelab/quickdraw-dataset">Quick, Draw! Dataset</a> (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>).</p>
   <h3>What looks like your drawing?</h3>
-  <p>Switch representations and watch the 1,000 sketches move.</p>
+  <p>Remember the two sevens? A single stroke can change which drawings look alike. Switch representations and watch the same 1,000 sketches move.</p>
   <div class="atlas">
     <div class="brief"><small>02 / EMBEDDING SPACE</small><span id="position"></span></div>
     <div id="spaces"></div>

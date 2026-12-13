@@ -138,3 +138,4 @@ figure.art{margin:0;padding:0;border:0;border-left:1px solid;background:#ffe927;
 .transfer-walk:not(.choreographed) .steps>div+div{margin-top:.6rem}
 @media(prefers-reduced-motion:reduce){.transfer-walk *{transition:none!important}}
 .transfer-walk .steps strong{font:inherit;font-weight:600}
+.dropout-demo .formula{margin:14px 0;font-size:1.15rem}
