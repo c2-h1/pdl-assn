@@ -57,9 +57,9 @@
     </div>
     <div class="tools"><button id="undo">↶ Undo</button><button id="clear">Clear</button><button id="example">Try an example</button></div>
   </div>
-  <p class="drawing-credit">Inspired by Google’s <a href="https://quickdraw.withgoogle.com/">Quick, Draw!</a> I trained the three models locally on my Mac using PyTorch and 20,000 drawings across 20 categories from Google’s <a href="https://github.com/googlecreativelab/quickdraw-dataset">Quick, Draw! Dataset</a> (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>). The browser uses the saved weights only for inference, generating guesses and placing your drawing on the map. The map uses resized drawings from the same dataset.</p>
+  <p class="drawing-credit">Inspired by Google’s <a href="https://quickdraw.withgoogle.com/">Quick, Draw!</a> I trained the three models locally on my Mac using PyTorch and 20,000 drawings across 20 categories from Google’s <a href="https://github.com/googlecreativelab/quickdraw-dataset">Quick, Draw! Dataset</a> (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>).</p>
   <h3>What looks like your drawing?</h3>
-  <p>Remember the two sevens? A single stroke can change which drawings look alike. Switch representations and watch the same 1,000 sketches move. Your sketch is in blue.</p>
+  <p>Switch representations and watch the 1,000 sketches move.</p>
   <div class="atlas">
     <div class="brief"><small>02 / EMBEDDING SPACE</small><span id="position"></span></div>
     <div id="spaces"></div>
@@ -73,11 +73,6 @@
     <strong>Five nearest drawings by cosine similarity</strong>
     <div id="matches"></div>
   </div>
-  <details><summary>How does the map work?</summary>
-    <p>Each encoder turns a centered 28 × 28 sketch into 64 numbers. Raw pixels use all 784 intensities. Each map uses principal component analysis (PCA) to find two directions of high variation among the normalized gallery vectors. Your drawing uses the same projection, with each axis scaled to fit.</p>
-    <p>We compare drawings using cosine similarity, which measures how closely their vectors point in the same direction. We rank neighbors before projecting because two dimensions can hide differences. Replay shows the position after each stroke. The motion between maps just helps you track the same sketches.</p>
-    <p id="performance"></p>
-  </details>
   <p>Try the bicycle example. Its closest match in raw pixels is a car. Both drawings have wheels in roughly the same places. Switch to the classifier and all five neighbors are bicycles. Which strokes made the difference? Replay the drawing to see when the neighbors changed.</p>
   <h3>How many labels do we need?</h3>
   <p>Earlier we fine-tuned an encoder. Here we freeze it and train only a linear classifier on its outputs. This is called a <strong>linear probe</strong>. Change the number of labeled examples and compare accuracy on 3,000 unseen drawings.</p>
@@ -85,11 +80,7 @@
     <label>Labels per category <select id="budget"><option>10</option><option>50</option><option>100</option><option>1000</option></select></label>
     <div id="results" aria-live="polite"></div>
   </div>
-  <details><summary>Training details and data</summary>
-    <p>Each model used the first 1,000 bitmap drawings per category for 12 epochs. The next 50 form the gallery and the following 150 form the test set. All three encoders share the same architecture. The autoencoder reconstructs pixels. The contrastive model pairs two random affine views of each sketch, including possible horizontal flips. The game classifier predicts the 20 category labels.</p>
-    <p>The bars show a single run of ridge regression on unit-length features with one-hot targets and a penalty of 0.1. The first N drawings per class supply labels. Both pretrained encoders saw all 20,000 training images without labels. We omit the game classifier because it already saw every training label.</p>
-    <p><a href="doodles/train.py">Training code</a></p>
-  </details>
+  <p class="drawing-notes"><a href="README.html">How the map works and training details</a></p>
 </section>
 </template>
 

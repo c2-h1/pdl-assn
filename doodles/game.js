@@ -8,7 +8,6 @@
     contrastive: ['Contrastive', 'Training paired shifted, stretched and flipped copies. Look for similar shapes facing different directions.'],
     classifier: ['Classifier', 'These 64 features feed the final layer that guesses the word. Do the neighbors agree with its guess?']
   };
-  $('performance').textContent = 'The classifier got ' + accuracy + '% of the held-out drawings right. It trained on complete sketches, so its early guesses can be unreliable. Scores are softmax outputs over just these 20 words: ' + classes.join(', ') + '.';
 
   function bars(id, rows) {
     $(id).innerHTML = rows.map(([name,p]) =>
