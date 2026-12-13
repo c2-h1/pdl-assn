@@ -320,7 +320,6 @@ Think back to the two sevens. The encoder doesn't have to forget the crossbar fo
   },
 
   footer: {
-    text: `The Learning Files`,
     top: `Back to top`,
   },
 };
