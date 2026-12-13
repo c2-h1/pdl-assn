@@ -64,12 +64,27 @@ figure.art{margin:0;padding:0;border:0;border-left:1px solid;background:#ffe927;
 .pass-label{display:block;margin-top:12px}
 .dropout-source summary{cursor:pointer;font-size:.9rem;text-underline-offset:3px;text-decoration:underline}
 @media(prefers-reduced-motion:reduce){.dropout-demo [data-unit]{transition:none}}
-.quiz{margin:28px 0;border:1px solid var(--ink);background:var(--paper)}
-.quiz summary{cursor:pointer;padding:14px;font-weight:600}
-.quiz summary b{display:inline-block;background:#ffe927;padding:3px 8px;margin-right:8px}
-.quiz fieldset{margin:10px 14px 16px;border:0;padding:0}
-.quiz legend{font-weight:600;margin-bottom:10px}
-.quiz button{margin:4px;background:var(--paper);color:var(--ink);border:1px solid}
-.quiz button[aria-pressed=true]{background:var(--blue);color:white}
-.quiz p:empty{display:none}
-.quiz summary span{float:right;color:#0c7866;font-size:.86rem}
+
+
+
+
+
+
+
+
+
+
+#quizzes{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin:24px 0}
+#quizzes button{aspect-ratio:1;display:grid;align-content:center;gap:5px;background:#b62328;color:#fff;padding:4px;font:14px system-ui,sans-serif}
+#quizzes strong{font-size:clamp(20px,4vw,32px)}
+#quizzes .done{background:#0c7866}
+#puzzle{width:min(450px,94vw);padding:24px;background:#171717;color:#fff;border:1px solid #777;font:17px/1.5 system-ui,sans-serif}
+#puzzle::backdrop{background:#000b}
+#puzzle form[method]{text-align:right}
+#puzzle h3{font:700 24px system-ui;margin:12px 0}
+#puzzle p{font:inherit;color:inherit}
+#puzzle button,#puzzle input{font:inherit;padding:10px 14px;border:1px solid #666;border-radius:0;background:#eee;color:#151515}
+#puzzle input{width:100%;margin:6px 0 8px;background:#191919;color:white}
+#puzzle :focus-visible{outline:3px solid white;outline-offset:3px}
+#feedback:empty{display:none}
+@media(max-width:600px){#quizzes{grid-template-columns:repeat(3,1fr)}}
