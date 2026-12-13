@@ -1,88 +1,117 @@
+// Quizzes are written in content.js (quizzes + quizText). A question containing ___ becomes fill-in-the-blank.
 document.querySelectorAll('[data-quiz]').forEach(box => {
   const q = CONTENT.quizzes[box.dataset.quiz];
+  const T = CONTENT.quizText;
   const prompt = box.querySelector('.prompt');
-  const blanks = q.question.includes('___');
-  const bank = document.createElement('div');
-  bank.className = blanks ? 'bank' : 'choices';
-  const status = document.createElement('div');
-  status.setAttribute('role', 'status');
-  const button = (label, action) => {
-    const el = document.createElement('button');
+  const blanks = prompt.innerHTML.includes('___');
+  const make = (tag, className, text) => {
+    const el = document.createElement(tag);
+    if (className) el.className = className;
+    if (text) el.textContent = text;
+    return el;
+  };
+  const button = (className, text, action) => {
+    const el = make('button', className, text);
     el.type = 'button';
-    el.textContent = label;
     el.onclick = action;
     return el;
   };
+  const help = make('p', 'quiz-help', blanks ? T.fillBlanks : T.pickOne);
+  const status = make('div', 'quiz-feedback');
+  status.setAttribute('role', 'status');
+  const show = (kind, lead, text) => {
+    status.className = 'quiz-feedback ' + kind;
+    status.replaceChildren(make('strong', '', lead + ' '), text);
+  };
+  const solve = () => {
+    box.classList.add('done');
+    box.querySelectorAll('button').forEach(el => el.disabled = true);
+    if (blanks) help.hidden = true;
+    else help.textContent = '✓ ' + T.solved;
+    show('right', T.correct, q.why);
+  };
+
+  // ── Multiple choice: answer is checked as soon as a choice is picked ──
+  if (!blanks) {
+    const list = make('div', 'choices');
+    q.options.forEach((value, i) => {
+      const choice = button('choice', '', () => {
+        if (value === q.answers[0]) {
+          choice.classList.add('right');
+          solve();
+        } else {
+          choice.classList.add('wrong');
+          choice.disabled = true;
+          show('wrong', T.tryAgain, q.hint);
+        }
+      });
+      choice.append(make('span', 'mark', String.fromCharCode(65 + i)), make('span', '', value));
+      list.append(choice);
+    });
+    box.append(help, list, status);
+    return;
+  }
+
+  // ── Fill in the blanks ──
   const values = Array(q.answers.length).fill('');
-  let active = 0;
   const slots = [];
+  let active = 0;
+  const check = button('check', T.check, () => {
+    const wrong = values.map((v, i) => v !== q.answers[i]);
+    slots.forEach((slot, i) => slot.classList.toggle('wrong', wrong[i]));
+    if (!wrong.includes(true)) {
+      slots.forEach(slot => slot.classList.add('right'));
+      check.textContent = '✓ ' + T.solved;
+      return solve();
+    }
+    select(wrong.indexOf(true));
+    show('wrong', T.tryAgain, q.hint);
+  });
   function select(i) {
     active = i;
     slots.forEach((slot, n) => slot.classList.toggle('active', n === i));
   }
   function fill(value) {
+    const slot = slots[active];
     values[active] = value;
+    slot.textContent = value;
+    slot.classList.add('filled');
+    slot.classList.remove('wrong');
+    slot.setAttribute('aria-label', T.blank + ' ' + (active + 1) + ': ' + value);
+    const next = values.indexOf('');
+    select(next < 0 ? active : next);
+    check.disabled = values.includes('');
+    status.className = 'quiz-feedback';
     status.textContent = '';
-    box.classList.remove('wrong');
-    if (blanks) {
-      const slot = slots[active];
-      slot.textContent = value;
-      slot.setAttribute('aria-label', 'Blank ' + (active + 1) + ', ' + value);
-      const next = values.indexOf('');
-      select(next < 0 ? active : next);
-    } else {
-      Array.from(bank.children).forEach(el => el.setAttribute('aria-pressed', el.textContent === value));
-    }
   }
-  if (blanks) {
-    const parts = prompt.textContent.split('___');
-    prompt.replaceChildren(parts[0]);
-    parts.slice(1).forEach((part, i) => {
-      const slot = button('…', () => select(i));
-      slot.className = 'slot';
-      slot.setAttribute('aria-label', 'Blank ' + (i + 1));
-      slot.ondragover = e => e.preventDefault();
-      slot.ondrop = e => {
-        e.preventDefault();
-        const value = e.dataTransfer.getData('text/plain');
-        if (!box.classList.contains('done') && q.options.includes(value)) {
-          select(i);
-          fill(value);
-        }
-      };
-      slots.push(slot);
-      prompt.append(slot, part);
-    });
-    select(0);
-    const help = document.createElement('small');
-    help.textContent = 'Tap a blank, then choose a word or number. You can reuse choices.';
-    box.append(help);
-  }
+
+  const parts = prompt.innerHTML.split('___');
+  prompt.innerHTML = parts[0];
+  parts.slice(1).forEach((part, i) => {
+    const slot = button('slot', '', () => select(i));
+    slot.setAttribute('aria-label', T.blank + ' ' + (i + 1));
+    slot.ondragover = e => e.preventDefault();
+    slot.ondrop = e => {
+      e.preventDefault();
+      const value = e.dataTransfer.getData('text/plain');
+      if (!box.classList.contains('done') && q.options.includes(value)) {
+        select(i);
+        fill(value);
+      }
+    };
+    slots.push(slot);
+    prompt.append(slot);
+    prompt.insertAdjacentHTML('beforeend', part);
+  });
+  select(0);
+
+  const bank = make('div', 'bank');
   q.options.forEach(value => {
-    const option = button(value, () => fill(value));
-    if (blanks) {
-      option.draggable = true;
-      option.ondragstart = e => e.dataTransfer.setData('text/plain', value);
-    } else option.setAttribute('aria-pressed', 'false');
-    bank.append(option);
+    const word = button('word', value, () => fill(value));
+    word.draggable = true;
+    word.ondragstart = e => e.dataTransfer.setData('text/plain', value);
+    bank.append(word);
   });
-  const check = button('Check answer', () => {
-    if (values.includes('')) {
-      status.textContent = blanks ? 'Fill each blank first.' : 'Choose an answer first.';
-      return;
-    }
-    const error = values.findIndex((v, i) => v !== q.answers[i]);
-    if (error >= 0) {
-      box.classList.add('wrong');
-      select(error);
-      status.textContent = 'Try again. ' + q.hint;
-      return;
-    }
-    box.classList.add('done');
-    box.querySelectorAll('button').forEach(el => el.disabled = true);
-    check.textContent = '✓ Correct';
-    status.textContent = q.why;
-  });
-  check.className = 'check';
-  box.append(bank, check, status);
+  check.disabled = true;
+  box.append(help, bank, check, status);
 });

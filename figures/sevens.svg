@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 174" role="img" aria-labelledby="title">
+  <title id="title">The same pixelated seven without and with a horizontal stroke</title>
+  <defs>
+    <pattern id="grid" width="10" height="10" patternUnits="userSpaceOnUse">
+      <path d="M0 10V0H10" fill="none" stroke="#dedbd4" stroke-width=".8"/>
+    </pattern>
+    <g id="seven">
+      <rect width="120" height="130" fill="#fff" stroke="#bcb9ad"/>
+      <path fill="#191919" d="M20 20H100V40H90V50H80V70H70V90H60V110H40V90H50V70H60V50H70V40H20Z"/>
+    </g>
+  </defs>
+  <g transform="translate(30 4)">
+    <use href="#seven"/>
+    <rect width="120" height="130" fill="url(#grid)"/>
+  </g>
+  <g transform="translate(210 4)">
+    <use href="#seven"/>
+    <path fill="#191919" d="M30 60H100V70H30Z"/>
+    <rect width="120" height="130" fill="url(#grid)"/>
+  </g>
+  <g font-family="Arial,sans-serif" font-size="14" text-anchor="middle" fill="#191919">
+    <text x="90" y="158">Without a crossbar</text>
+    <text x="270" y="158">With a crossbar</text>
+  </g>
+</svg>

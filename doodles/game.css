@@ -1,0 +1,55 @@
+#drawing,.atlas{scroll-margin-top:66px}
+#sketch{--edge:1px solid #bcb9ad}
+#sketch h3{font:normal clamp(28px,4vw,39px)/1.14 Georgia,serif;letter-spacing:-.035em;margin:42px 0 16px}
+#sketch .game,.atlas,.probe{background:#f4f1e9;border:1px solid;padding:clamp(12px,3vw,25px);font-size:15px;margin:26px 0 14px}
+#sketch button,#budget{font:inherit;padding:8px 11px;color:var(--ink);background:white;border:var(--edge)}
+#sketch button:hover:not(:disabled),#sketch button[aria-pressed=true],#sketch .primary{background:var(--blue);color:white;border-color:var(--blue)}
+#sketch button:disabled{opacity:.45;cursor:default}
+.brief,.task,.tools,.probe label{display:flex;justify-content:space-between;align-items:center;gap:7px}
+.brief{border-bottom:1px solid;padding-bottom:10px;font:14px monospace}
+#clock{background:#ffe927;padding:2px 9px;font-weight:bold}
+#sketch .task h3{margin:0}
+.task{margin:18px 0}
+#target,#position,#verdict{color:var(--blue)}
+.play{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.pad,.plot{background:white;border:var(--edge);position:relative}
+.pad{aspect-ratio:1;align-self:center}
+.pad span{position:absolute;inset:46% 0 auto;pointer-events:none;text-align:center;color:#686868}
+#ink,#map{display:block;width:100%;touch-action:none;cursor:crosshair}
+.prediction{display:flex;flex-direction:column;justify-content:center;gap:16px}
+#verdict{min-height:3em}
+.tools{justify-content:flex-start;margin:12px 0 0;flex-wrap:wrap;font-size:14px}
+#example,.tools span{margin-left:auto}
+.meter{display:grid;grid-template-columns:6em 1fr 3em;align-items:center;gap:8px;line-height:2.15;font-size:14px}
+.meter i{height:10px;background:linear-gradient(to right,var(--blue) var(--p),#dcd9cf var(--p))}
+.meter b{text-align:right;font:14px monospace}
+#spaces{display:flex;flex-wrap:wrap;margin-top:18px}
+#spaces button{flex:1}
+#explain{margin:12px 0;min-height:3.3em}
+#map{height:clamp(310px,54vh,510px);cursor:grab}
+#map:active{cursor:grabbing}
+.zoom,#inspect{position:absolute;top:8px;right:8px}
+#inspect{right:auto;left:8px;text-align:center;background:white;border:1px solid;padding:6px;pointer-events:none}
+#inspect canvas,#matches canvas{display:block;width:54px;height:auto;margin:0 auto 6px}
+.atlas .tools{margin-bottom:22px}
+#matches{display:flex;gap:5px;margin-top:10px}
+#matches div{flex:1;min-width:0;text-align:center;background:white;padding:10px 0;font-size:13px;overflow-wrap:anywhere}
+#matches canvas{max-width:85%}
+#matches small{display:block;color:var(--blue)}
+#sketch details{font-size:15px}
+#sketch .drawing-credit{margin:0;color:#565550;font-size:14px;line-height:1.55}
+#sketch summary{cursor:pointer;color:var(--blue)}
+.probe label{border-bottom:var(--edge);padding-bottom:14px;margin-bottom:10px}
+.probe .meter{grid-template-columns:7em 1fr 3.5em}
+@media(max-width:620px){
+  .play{grid-template-columns:1fr;gap:10px}
+  .prediction{gap:5px}
+  #verdict{min-height:1.6em}
+  #sketch button{padding:8px;font-size:13px}
+  #spaces button{flex-basis:50%}
+  .tools span{margin:0;font-size:12px}
+  #matches div{font-size:11px}
+  .chapters{gap:9px;font-size:clamp(10px,2.8vw,13px)}
+  #sketch .game,.atlas,.probe{margin-inline:-12px}
+  #example{margin-left:0}
+}

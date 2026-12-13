@@ -1,5 +1,4 @@
 const range = document.querySelector('#progress');
-const play = document.querySelector('#play');
 const cells = [...document.querySelectorAll('[data-cell]')];
 const clip = CONTENT.clip;
 const pairs = clip.pairs;
@@ -24,13 +23,18 @@ function draw() {
   document.querySelector('#percent').textContent = range.value + '%';
 }
 cells.forEach((cell, i) => cell.onclick = () => { selected = i; draw(); });
+// Play the alignment once when the grid scrolls into view. Moving the slider takes over.
 let timer;
-function stop(){clearInterval(timer);timer=null;play.textContent=range.valueAsNumber===100?clip.replay:clip.play;}
-play.onclick=()=>{
-  if(timer){stop();return;}
-  if(range.valueAsNumber===100)range.value=0;
-  play.textContent=clip.pause;
-  timer=setInterval(()=>{range.stepUp();draw();if(range.valueAsNumber===100)stop();},35);
-};
-range.oninput=()=>{stop();draw();};
+function stop() { clearInterval(timer); timer = null; }
+range.oninput = () => { stop(); draw(); };
+const arrival = new IntersectionObserver(entries => {
+  if (!entries.some(entry => entry.isIntersecting)) return;
+  arrival.disconnect();
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  setTimeout(() => {
+    if (range.valueAsNumber !== 0) return;
+    timer = setInterval(() => { range.stepUp(); draw(); if (range.valueAsNumber === 100) stop(); }, 35);
+  }, 600);
+}, { threshold: .5 });
+arrival.observe(document.querySelector('.matrix'));
 draw();

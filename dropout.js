@@ -1,24 +1,33 @@
 (() => {
   const diagram = document.querySelector('#dropout');
   const parts = diagram.querySelectorAll('[data-unit]');
-  const label = diagram.querySelector('.pass-label');
-  const masks = [['h1'], ['h0', 'h3']];
+  // Stage 0 is the full network; each later stage is one training pass.
+  const masks = [[], ['h1'], ['h0', 'h3'], ['h2']];
+  let shown = -1;
 
-  function showPass(index) {
+  function show(index) {
+    if (index === shown) return;
+    shown = index;
     for (const part of parts) {
       part.classList.toggle('inactive', masks[index].includes(part.dataset.unit));
     }
-    label.textContent = CONTENT.dropout.passLabel.replace('{n}', index + 1).replace('{total}', masks.length);
   }
 
-  const arrival = new IntersectionObserver(entries => {
-    if (!entries.some(entry => entry.isIntersecting)) return;
-    arrival.disconnect();
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      showPass(0);
-      return;
-    }
-    masks.forEach((_, i) => setTimeout(() => showPass(i), 850 + i * 1800));
-  }, { threshold: .3 });
-  arrival.observe(diagram.querySelector('svg'));
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  let visible = false;
+  let timer;
+
+  function updatePlayback() {
+    clearInterval(timer);
+    if (reduced.matches) return show(1);
+    if (!visible) return;
+    show(0);
+    timer = setInterval(() => show((shown + 1) % masks.length), 1800);
+  }
+
+  reduced.addEventListener('change', updatePlayback);
+  new IntersectionObserver(([entry]) => {
+    visible = entry.isIntersecting;
+    updatePlayback();
+  }).observe(diagram.querySelector('svg'));
 })();

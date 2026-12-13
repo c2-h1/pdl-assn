@@ -1,24 +1,19 @@
 (() => {
 const tokenWalk = document.querySelector('.token-walk');
 const frames = [...tokenWalk.querySelectorAll('.token-frame')];
-const stepDuration = 1800;
-const duration = frames.length * stepDuration;
-let elapsed = 0;
-let lastTick = null;
+const flight = 700; // ms for the chosen word to fly into the sentence
+let active = -1;
+let started = 0;
+let playing = false;
 
-
-function draw() {
-  const position = elapsed / stepDuration;
-  const active = Math.min(frames.length - 1, Math.floor(position));
-  frames.forEach((frame, i) => frame.classList.toggle('active', i === active));
-  const frame = frames[active];
+// Place the frame's word partway between the top candidate (phase 0) and the sentence (phase 1).
+function place(frame, phase) {
   const word = frame.querySelector('.landing');
   word.style.transform = '';
+  if (phase >= 1) return;
   const end = word.getBoundingClientRect();
   const start = frame.querySelector('li span').getBoundingClientRect();
-  const phase = clamp((position - active - .12) / .64);
-  word.style.opacity = motion.matches && phase < 1 ? 0 : 1;
-  const remaining = motion.matches ? 0 : 1 - phase * phase * (3 - 2 * phase);
+  const remaining = 1 - phase * phase * (3 - 2 * phase);
   word.style.transformOrigin = 'left center';
   const scale = 1 + (start.height / end.height - 1) * remaining;
   const x = (start.left - end.left) * remaining;
@@ -26,24 +21,35 @@ function draw() {
   word.style.transform = 'translate(' + x + 'px,' + y + 'px) scale(' + scale + ')';
 }
 
-
 function tick(now) {
-  if (lastTick !== null) elapsed = Math.min(duration, elapsed + now - lastTick);
-  lastTick = now;
-  draw();
-  if (elapsed < duration) requestAnimationFrame(tick);
+  if (active < 0) return (playing = false);
+  const phase = Math.min(1, (now - started) / flight);
+  place(frames[active], phase);
+  if (phase < 1) requestAnimationFrame(tick);
+  else playing = false;
 }
 
-// Observe the words themselves so a tall subtitle cannot start playback offscreen.
-const arrival = new IntersectionObserver(entries => {
-  if (!entries.some(entry => entry.isIntersecting)) return;
-  arrival.disconnect();
-  requestAnimationFrame(tick);
-}, { threshold: 0.35 });
-addEventListener('resize', draw);
-motion.addEventListener('change', draw);
-document.fonts.ready.then(draw);
-tokenWalk.classList.add('token-motion');
-arrival.observe(tokenWalk.querySelector('.token-frames'));
-draw();
+// Scrolling picks the frame; entering a frame going forward plays its word's flight once.
+function draw() {
+  const { animate, progress } = stickyProgress(tokenWalk);
+  if (!animate) {
+    active = -1;
+    frames.forEach(frame => place(frame, 1));
+    return;
+  }
+  const next = Math.min(frames.length - 1, Math.floor(progress * frames.length));
+  if (next === active) return;
+  const forward = next > active;
+  active = next;
+  frames.forEach((frame, i) => frame.classList.toggle('active', i === active));
+  if (forward) {
+    place(frames[active], 0);
+    started = performance.now();
+    if (!playing) { playing = true; requestAnimationFrame(tick); }
+  } else {
+    place(frames[active], 1);
+  }
+}
+
+onScroll(draw);
 })();

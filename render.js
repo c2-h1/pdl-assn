@@ -27,8 +27,10 @@
     const q = C.quizzes[name];
     if (!q) return console.warn('content.js has no quiz named', name), '';
     const number = String(++quizCount).padStart(2, '0');
-    return '<section class="quiz" data-quiz="' + name + '"><h4>' + number + ' · ' + q.topic
-      + '</h4><div class="prompt">' + inline(q.question) + '</div></section>';
+    return '<section class="quiz" data-quiz="' + name + '" aria-labelledby="quiz-' + name + '">'
+      + '<small class="quiz-kicker">' + C.quizText.label + ' ' + number + '</small>'
+      + '<h3 id="quiz-' + name + '">' + q.topic + '</h3>'
+      + '<p class="prompt">' + inline(q.question) + '</p></section>';
   }
 
   function block(text) {
